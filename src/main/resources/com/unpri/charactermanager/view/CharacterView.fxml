@@ -34,7 +34,11 @@
             <VBox fx:id="cardContainer" />
         </ScrollPane>
     </center>
-    <bottom>
-        <HBox />
+       <bottom>
+        <HBox spacing="24" style="-fx-background-color: #bdc3c7;">
+            <padding><Insets top="8" right="16" bottom="8" left="16"/></padding>
+            <Label fx:id="totalLabel" text="Total: 0"/>
+            <Label fx:id="averageLabel" text="Rata-rata level: 0.0"/>
+        </HBox>
     </bottom>
 </BorderPane>
