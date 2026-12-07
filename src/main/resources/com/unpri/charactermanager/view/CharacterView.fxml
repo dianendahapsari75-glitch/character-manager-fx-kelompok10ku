@@ -32,7 +32,9 @@
     </left>
     <center>
         <ScrollPane fitToWidth="true">
-            <VBox fx:id="cardContainer" />
+                        <VBox fx:id="cardContainer" spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+            </VBox>
         </ScrollPane>
     </center>
        <bottom>
