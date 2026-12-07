@@ -26,6 +26,7 @@
             <Label fx:id="messageLabel" wrapText="true"/>
             <HBox spacing="8">
                 <Button fx:id="saveButton" text="Simpan" onAction="#handleSave"/>
+                <Button fx:id="resetButton" text="Reset" onAction="#handleReset"/>
             </HBox>
         </VBox>
     </left>
