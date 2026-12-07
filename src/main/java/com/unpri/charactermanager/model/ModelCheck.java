@@ -1,52 +1,54 @@
-package com.unpri.charactermanager.model;;
+package com.unpri.charactermanager.model;
 
+// Uji cepat Model tanpa tampilan. Dijalankan lewat tombol Run di atas main().
 public class ModelCheck {
 
     public static void main(String[] args) {
 
         CharacterManager manager = new CharacterManager();
 
-        // TEST 1: Menambahkan karakter
-        System.out.println("=== TEST 1: TAMBAH KARAKTER ===");
+        // Tes 1: tambah karakter yang valid
+        Character arthas = new Character("Arthas", CharacterType.WARRIOR, 5);
+        System.out.println("Tambah Arthas      : " + manager.addCharacter(arthas));
+        System.out.println("Total karakter     : " + manager.getTotalCharacters());
+        System.out.println("HP dan ATK Arthas  : " + arthas.getHitPoints() + " dan " + arthas.getAttackPower());
 
-        Character arthas = new Character(
-            "Arthas", CharacterType.WARRIOR, 5
-        );
+        // Tes 2: nama duplikat (huruf besar/kecil tidak dibedakan)
+        System.out.println("Nama ARTHAS dipakai: " + manager.isNameTaken("ARTHAS"));
+        System.out.println("Tambah arthas lagi : " + manager.addCharacter(new Character("arthas", CharacterType.MAGE, 3)));
 
-        manager.addCharacter(arthas);
+        // Tes 3: rata-rata level (5 dan 15 jadi 10.0)
+        manager.addCharacter(new Character("Merlin", CharacterType.MAGE, 15));
+        System.out.println("Rata-rata level    : " + manager.getAverageLevel());
 
-        System.out.println("Total karakter: "
-            + manager.getTotalCharacters());
+        // Tes 4: aturan data di class Character
+        cobaBuat("", CharacterType.MAGE, 5);
+        cobaBuat("Zed", null, 5);
+        cobaBuat("Zed", CharacterType.WARRIOR, 0);
+        cobaBuat("Zed", CharacterType.WARRIOR, 100);
+        cobaBuat("Zed", CharacterType.MAGE, 61);
 
-        System.out.println("Nama: " + arthas.getName());
-        System.out.println("HP: " + arthas.getHitPoints());
-        System.out.println("Attack: " + arthas.getAttackPower());
+        // Tes 5: daftar penuh (maksimal 20 karakter)
+        int nomor = 1;
+        while (manager.getTotalCharacters() < CharacterManager.MAKS_KARAKTER) {
+            manager.addCharacter(new Character("K" + nomor, CharacterType.ARCHER, 1));
+            nomor++;
+        }
+        try {
+            manager.addCharacter(new Character("Lebih", CharacterType.HEALER, 1));
+            System.out.println("Karakter ke-21     : berhasil (SEHARUSNYA ditolak)");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Karakter ke-21     : ditolak, " + e.getMessage());
+        }
+    }
 
-
-        // TEST 2: Memeriksa nama duplikat
-        System.out.println("\n=== TEST 2: CEK DUPLIKAT ===");
-
-        System.out.println("Nama ARTHAS sudah dipakai: "
-            + manager.isNameTaken("ARTHAS"));
-
-        boolean hasil = manager.addCharacter(
-            new Character("ARTHAS", CharacterType.MAGE, 10)
-        );
-
-        System.out.println("Berhasil menambah duplikat: " + hasil);
-
-
-        // TEST 3: Menghitung rata-rata level
-        System.out.println("\n=== TEST 3: RATA-RATA LEVEL ===");
-
-        manager.addCharacter(
-            new Character("Merlin", CharacterType.MAGE, 15)
-        );
-
-        System.out.println("Total karakter: "
-            + manager.getTotalCharacters());
-
-        System.out.println("Rata-rata level: "
-            + manager.getAverageLevel());
+    // Mencoba membuat karakter, lalu mencetak hasilnya
+    private static void cobaBuat(String nama, CharacterType role, int level) {
+        try {
+            new Character(nama, role, level);
+            System.out.println("Buat '" + nama + "' " + role + " Lv." + level + " : berhasil");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Buat '" + nama + "' " + role + " Lv." + level + " : ditolak, " + e.getMessage());
+        }
     }
 }
