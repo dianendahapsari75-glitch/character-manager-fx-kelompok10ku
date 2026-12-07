@@ -1,16 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.unpri.charactermanager.view.CharacterController"
             prefWidth="800" prefHeight="520">
-    <top>
-        <HBox />
+        <top>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #2c3e50;">
+            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+            <Label text="Character Manager FX"
+                   style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+        </HBox>
     </top>
-    <left>
-        <VBox />
+        <left>
+        <VBox spacing="10" prefWidth="240" style="-fx-background-color: #ecf0f1;">
+            <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+            <Label text="Nama"/>
+            <TextField fx:id="nameField" promptText="Nama karakter"/>
+            <Label text="Role"/>
+            <ComboBox fx:id="typeCombo" maxWidth="Infinity"/>
+            <Label text="Level (1-99)"/>
+            <TextField fx:id="levelField" promptText="1-99"/>
+            <Label fx:id="messageLabel" wrapText="true"/>
+            <HBox spacing="8">
+                <Button fx:id="saveButton" text="Simpan" onAction="#handleSave"/>
+            </HBox>
+        </VBox>
     </left>
     <center>
         <ScrollPane fitToWidth="true">
