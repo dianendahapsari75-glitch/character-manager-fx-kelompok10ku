@@ -127,5 +127,5 @@ No	Input	Hasil diharapkan	Hasil nyata	Lapisan yang menangkap
 Kelompok terdiri dari tiga orang dengan satu peran per anggota. Dian mengerjakan Model, View Manager mengerjakan CharacterView.fxml, dan Sola mengerjakan Controller. Dian sebagai ketua juga menyusun README, CONTRACT, template Pull Request, dan tag v0.7.
 
 Analisis Individu (Google Docs, Bagian E di AP22)
-Dian Enda Hapsari: []
-Sola Gratia Hutasoit: [link]
+Dian Enda Hapsari: [https://docs.google.com/document/d/1GB6BLoSbJ-xN871W4cJKRjWKuem4b-sI0nEU8apUDqQ/edit?usp=sharing]
+Sola Gratia Hutasoit: [https://docs.google.com/document/d/1CUKjynZZqhZyW8d0D3qhMEGxTxrDEeymYLPiXgj2B3U/edit?usp=sharing]
