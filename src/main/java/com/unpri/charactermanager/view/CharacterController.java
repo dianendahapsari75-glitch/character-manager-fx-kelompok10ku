@@ -35,7 +35,7 @@ public class CharacterController {
         typeCombo.getItems().setAll(CharacterType.values());  // isi pilihan role dari enum
         typeCombo.getSelectionModel().selectFirst();          // pilihan awal = role pertama
         levelSpinner.setValueFactory(
-                new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1)); // level 1-99, awal 1
+                new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 1)); // 0-100 agar nilai salah ditolak Model
         clearMessage();
     }
 
