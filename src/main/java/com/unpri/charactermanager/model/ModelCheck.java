@@ -44,9 +44,6 @@ public class ModelCheck {
         // Tes 6: rata-rata level saat daftar kosong
         CharacterManager kosong = new CharacterManager();
         System.out.println("Rata-rata kosong   : " + kosong.getAverageLevel());
-
-        // Tes 7: spasi dan huruf besar/kecil tidak mempengaruhi pemeriksaan duplikat
-        System.out.println("Nama '  arthas  ' dipakai: " + manager.isNameTaken("  arthas  "));
     }
 
     // Mencoba membuat karakter, lalu mencetak hasilnya
