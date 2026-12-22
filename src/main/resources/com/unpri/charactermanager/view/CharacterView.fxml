@@ -6,12 +6,14 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.unpri.charactermanager.view.CharacterController"
-            prefWidth="760" prefHeight="440">
+            prefWidth="860" prefHeight="460">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="12">
             <padding><Insets top="16" right="16" bottom="8" left="16"/></padding>
             <Label text="Character Manager" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
             <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Filter role:"/>
+            <ComboBox fx:id="filterCombo" onAction="#handleFilter"/>
             <Label fx:id="countLabel" text=" "/>
         </HBox>
     </top>
@@ -19,16 +21,18 @@
         <VBox spacing="6" prefWidth="250">
             <padding><Insets top="8" right="16" bottom="8" left="16"/></padding>
             <Label text="Tambah Karakter" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
-            <Label text="Nama:"/>
-            <TextField fx:id="nameField" onAction="#handleSave"/>
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Nama:"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="nameCounter" text="0/20"/>
+            </HBox>
+            <TextField fx:id="nameField" onAction="#handleSave" onKeyPressed="#handleNameKey"/>
             <Label text="Role:"/>
             <ComboBox fx:id="typeCombo" maxWidth="Infinity"/>
             <Label text="Level:"/>
             <Spinner fx:id="levelSpinner" editable="true" maxWidth="Infinity"/>
-            <Label fx:id="messageLabel" text=" " wrapText="true"/>
-            <Button text="Simpan" maxWidth="Infinity" onAction="#handleSave"/>
-            <Button text="Reset" maxWidth="Infinity" onAction="#handleReset"/>
-            <CheckBox fx:id="mageOnlyCheck" text="Tampilkan hanya MAGE" onAction="#handleFilter"/>
+            <Label fx:id="messageLabel" text=" "/>
+            <Button fx:id="saveButton" text="Simpan" maxWidth="Infinity" onAction="#handleSave"/>
         </VBox>
     </left>
     <center>
@@ -39,11 +43,9 @@
         </ScrollPane>
     </center>
     <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-background-color: #dfe6e9;">
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #dfe6e9;">
             <padding><Insets top="6" right="16" bottom="6" left="16"/></padding>
             <Label fx:id="statusLabel" text=" "/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="avgLevelLabel" text=" "/>
         </HBox>
     </bottom>
 </BorderPane>

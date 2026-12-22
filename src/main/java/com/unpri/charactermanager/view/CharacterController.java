@@ -1,128 +1,162 @@
 package com.unpri.charactermanager.view;
 
+import java.util.List;
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 
-/** Controller untuk CharacterView.fxml: mengatur alur View dan Model, tanpa aturan bisnis. */
+/** Controller v0.8: menambah hover, pilih kartu, shortcut Esc, listener teks, dan filter role. */
 public class CharacterController {
 
-    // Field di bawah diisi otomatis oleh FXMLLoader: namanya HARUS sama dengan fx:id di FXML
+    private static final String ALL_ROLES = "SEMUA";
+    private static final String BASE = "-fx-background-radius: 6; -fx-padding: 8 12;";
+    private static final String CARD_NORMAL   = "-fx-background-color: #dfe6e9; " + BASE;
+    private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + BASE;
+    private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
+
     @FXML private Label countLabel;
+    @FXML private ComboBox<String> filterCombo;               // BARU: filter role
     @FXML private TextField nameField;
+    @FXML private Label nameCounter;                          // BARU: "n/20"
     @FXML private ComboBox<CharacterType> typeCombo;
     @FXML private Spinner<Integer> levelSpinner;
     @FXML private Label messageLabel;
+    @FXML private Button saveButton;                          // BARU: perlu fx:id agar bisa di-disable
     @FXML private VBox cardsBox;
     @FXML private Label statusLabel;
-    @FXML private Label avgLevelLabel;                        // Mini-Challenge 2
-    @FXML private CheckBox mageOnlyCheck;                     // Mini-Challenge 3
 
-    private CharacterManager manager;                         // Model, diserahkan oleh Application
+    private CharacterManager manager;                         // Model
+    private Label selectedCard;                               // BARU: kartu terpilih (null = tidak ada)
 
-    /** Dipanggil FXMLLoader setelah semua field @FXML terisi. */
     @FXML
     private void initialize() {
-        typeCombo.getItems().setAll(CharacterType.values());  // isi pilihan role dari enum
-        typeCombo.getSelectionModel().selectFirst();          // pilihan awal = role pertama
-        levelSpinner.setValueFactory(
-                new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 1)); // 0-100 agar nilai salah ditolak Model
+        typeCombo.getItems().setAll(CharacterType.values());
+        typeCombo.getSelectionModel().selectFirst();
+        levelSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1));
+
+        filterCombo.getItems().add(ALL_ROLES);                       // pilihan pertama: tampilkan semua
+        for (CharacterType type : CharacterType.values()) {
+            filterCombo.getItems().add(type.name());                 // satu pilihan per role
+        }
+        filterCombo.getSelectionModel().selectFirst();
+
+        saveButton.setDisable(true);                                 // nama masih kosong
+        nameField.textProperty().addListener(                        // LISTENER: dipanggil tiap teks berubah
+                (observable, oldText, newText) -> onNameChanged(newText));
         clearMessage();
     }
 
-    /** Dipanggil Application setelah FXML dimuat: menyerahkan Model lalu menggambar daftar. */
+    /** Dipanggil listener setiap isi kolom nama berubah. */
+    private void onNameChanged(String newText) {
+        nameCounter.setText(newText.length() + "/20");               // counter langsung
+        saveButton.setDisable(newText.trim().isEmpty());             // aktif hanya bila ada isi
+        clearMessage();                                              // error lama hilang saat mengetik
+    }
+
     public void setManager(CharacterManager manager) {
         this.manager = manager;
         refreshList();
     }
 
-    /** Dari onAction="#handleSave": baca, bersihkan, validasi, serahkan ke Model. */
     @FXML
     private void handleSave() {
-        clearMessage();                                       // hapus sisa error sebelumnya
-
-        String name = nameField.getText().trim();             // 1-2. baca + bersihkan
-        String problem = validateName(name);                  // 3. validasi bentuk nama
+        clearMessage();
+        String name = nameField.getText().trim();
+        String problem = validateName(name);
         if (problem != null) {
-            showError(problem, nameField);                    // gagal: pesan + tandai field
-            nameField.requestFocus();                         // kursor kembali ke field bermasalah
-            return;                                           // HENTIKAN: jangan sentuh Model
+            showError(problem, nameField);
+            nameField.requestFocus();
+            return;
         }
 
         int level;
         try {
-            level = Integer.parseInt(levelSpinner.getEditor().getText().trim()); // String -> int
+            level = Integer.parseInt(levelSpinner.getEditor().getText().trim());
         } catch (NumberFormatException ex) {
             showError("Level harus berupa angka", levelSpinner);
             return;
         }
 
-        CharacterType role = typeCombo.getValue();            // sudah bertipe CharacterType: tanpa cast
-
+        CharacterType role = typeCombo.getValue();
         try {
-            manager.addCharacter(new Character(name, role, level)); // Model menjaga aturannya sendiri
+            manager.addCharacter(new Character(name, role, level));
         } catch (IllegalArgumentException ex) {
-            showError(ex.getMessage(), levelSpinner);         // tampilkan pesan dari Model apa adanya
+            showError(ex.getMessage(), levelSpinner);
             return;
         }
 
-        nameField.clear();                                    // sukses: kosongkan form
-        typeCombo.getSelectionModel().selectFirst();
-        levelSpinner.getValueFactory().setValue(1);
-        levelSpinner.getEditor().setText("1");
+        resetForm();                                                 // BERUBAH: tiga baris reset kini satu method
         showSuccess("Tersimpan: " + name);
         nameField.requestFocus();
-        refreshList();                                        // gambar ulang daftar dari Model
-    }
-
-    /** Mini-Challenge 1: kosongkan input dan pesan tanpa menyimpan. */
-    @FXML
-    private void handleReset() {
-        clearMessage();
-        nameField.clear();
-        typeCombo.getSelectionModel().selectFirst();
-        levelSpinner.getValueFactory().setValue(1);
-        levelSpinner.getEditor().setText("1");
-        nameField.requestFocus();
-    }
-
-    /** Mini-Challenge 3: CheckBox "Tampilkan hanya MAGE". */
-    @FXML
-    private void handleFilter() {
         refreshList();
     }
 
-    /** Mengembalikan pesan error pertama, atau null bila nama lolos. Hanya MEMERIKSA. */
     private String validateName(String name) {
-        if (name.isEmpty())                 return "Nama wajib diisi";           // kelengkapan
+        if (name.isEmpty())                 return "Nama wajib diisi";
         if (name.length() < 3 || name.length() > 20)
-                                            return "Nama harus 3-20 karakter";   // panjang
-        if (!name.matches("[A-Za-z ]+"))    return "Nama hanya huruf dan spasi"; // format
-        if (manager.isNameTaken(name))      return "Nama sudah dipakai";         // keunikan (Model)
+                                            return "Nama harus 3-20 karakter";
+        if (!name.matches("[A-Za-z ]+"))    return "Nama hanya huruf dan spasi";
+        if (manager.isNameTaken(name))      return "Nama sudah dipakai";
         return null;
     }
 
-    /** Membangun ulang kartu dari data Model dan memperbarui penghitung. */
+    /** Dari onKeyPressed="#handleNameKey" di FXML. */
+    @FXML
+    private void handleNameKey(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {                     // Esc = batalkan isian
+            resetForm();
+            event.consume();                                         // tidak perlu diteruskan ke induk
+        }
+    }
+
+    private void resetForm() {
+        nameField.clear();                                           // memicu listener: counter kembali 0/20
+        typeCombo.getSelectionModel().selectFirst();
+        levelSpinner.getValueFactory().setValue(1);
+        clearMessage();                                              // wajib: listener tidak terpicu bila sudah kosong
+    }
+
+    /** Dari onAction="#handleFilter" pada filterCombo. */
+    @FXML
+    private void handleFilter() {
+        if (manager == null) {                                       // bisa terpicu saat initialize(), sebelum setManager()
+            return;
+        }
+        refreshList();
+    }
+
+    /** Daftar yang ditampilkan sesuai filter; pencarian per role dilakukan oleh Model. */
+    private List<Character> visibleCharacters() {
+        String choice = filterCombo.getValue();
+        if (choice == null || ALL_ROLES.equals(choice)) {
+            return manager.getAllCharacters();
+        }
+        return manager.findByType(CharacterType.valueOf(choice));
+    }
+
     private void refreshList() {
-        cardsBox.getChildren().clear();                       // buang kartu lama
-        for (Character c : mageOnlyCheck.isSelected()
-                ? manager.findByType(CharacterType.MAGE)      // penyaringan dilakukan Model
-                : manager.getAllCharacters()) {
-            cardsBox.getChildren().add(createCard(c));        // kartu dari data terbaru
+        cardsBox.getChildren().clear();
+        selectedCard = null;                                         // kartu lama sudah dibuang
+        List<Character> visible = visibleCharacters();
+        for (Character c : visible) {
+            cardsBox.getChildren().add(createCard(c));
         }
         int total = manager.getTotalCharacters();
-        countLabel.setText(total + " karakter");
+        countLabel.setText(visible.size() == total
+                ? total + " karakter"
+                : visible.size() + " dari " + total + " karakter");
         statusLabel.setText("Total: " + total + " karakter  |  Siap");
-        avgLevelLabel.setText(String.format("Rata-rata level: %.1f", manager.getAverageLevel()));
     }
 
     private Label createCard(Character c) {
@@ -131,15 +165,37 @@ public class CharacterController {
                     + " | HP:" + c.getHitPoints()
                     + " | ATK:" + c.getAttackPower();
         Label card = new Label(info);
-        card.setMaxWidth(Double.MAX_VALUE);                   // kartu selebar daftar
-        card.setStyle("-fx-background-color: #dfe6e9; -fx-background-radius: 6; -fx-padding: 8 12;");
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle(CARD_NORMAL);
+
+        card.setOnMouseEntered(e -> {                                // pointer masuk
+            if (card != selectedCard) card.setStyle(CARD_HOVER);
+        });
+        card.setOnMouseExited(e -> {                                 // pointer keluar
+            if (card != selectedCard) card.setStyle(CARD_NORMAL);
+        });
+        card.setOnMouseClicked(e -> selectCard(card, c));            // klik = pilih
         return card;
+    }
+
+    private void selectCard(Label card, Character c) {
+        if (selectedCard != null) {
+            selectedCard.setStyle(CARD_NORMAL);                      // kartu lama kembali normal
+        }
+        if (selectedCard == card) {                                  // klik kartu yang sama = batalkan pilihan
+            selectedCard = null;
+            statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
+            return;
+        }
+        selectedCard = card;
+        card.setStyle(CARD_SELECTED);
+        statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
     }
 
     private void showError(String text, Control source) {
         messageLabel.setText(text);
         messageLabel.setStyle("-fx-text-fill: #d63031;");
-        source.setStyle("-fx-border-color: #d63031; -fx-border-width: 2;");  // tanda selain warna teks
+        source.setStyle("-fx-border-color: #d63031; -fx-border-width: 2;");
     }
 
     private void showSuccess(String text) {
@@ -150,7 +206,7 @@ public class CharacterController {
     private void clearMessage() {
         messageLabel.setText(" ");
         messageLabel.setStyle("");
-        nameField.setStyle("");                               // pulihkan tampilan asli
+        nameField.setStyle("");
         levelSpinner.setStyle("");
     }
 }
