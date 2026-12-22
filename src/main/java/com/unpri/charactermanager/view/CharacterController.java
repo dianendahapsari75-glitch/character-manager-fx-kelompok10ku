@@ -59,6 +59,15 @@ public class CharacterController {
         nameField.textProperty().addListener(                        // LISTENER: dipanggil tiap teks berubah
                 (observable, oldText, newText) -> onNameChanged(newText));
         clearMessage();
+        cardsBox.setOnMouseClicked(e -> {                    // event naik dari kartu (bubbling)
+    if (e.getClickCount() == 1) cardsBox.requestFocus();
+});
+cardsBox.setOnKeyPressed(e -> {
+    if (e.getCode() == KeyCode.DELETE) {
+        handleDelete();
+        e.consume();
+    }
+});
     }
 
     /** Dipanggil listener setiap isi kolom nama berubah. */
