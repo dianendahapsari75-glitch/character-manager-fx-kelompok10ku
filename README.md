@@ -1,131 +1,81 @@
-# Character Manager FX v0.7 — Kelompok [Kode Kelompok]
 
-Migrasi Character Manager dari Swing (v0.6) ke JavaFX + FXML (v0.7).
-Mata Kuliah Java Visual (SIH-6406) · UNPRI Prodi Sistem Informasi.
+## TP19 — Event Handling dan Dokumentasi Pengujian
 
-## Anggota dan Peran
-| Nama                  | NIM          | Peran                | Username GitHub             | Branch               |
-|-----------------------|--------------|----------------------|-----------------------------|----------------------|
-| Dian Enda Hapsari     | 253303621293 | Model Manager        | dianendahapsari75           | feature/model        |
-| Sola Gratia Hutasoit  | 253303621286 | View Manager         | solagratiahutasoit110607    | feature/view         |
-| Sola Gratia Hutasoit  | 253303621286 | Controller Manager   | solagratiahutasoit110607    | feature/controller  |
-## Teknologi
-Java 17 · JavaFX 21 · Maven · Scene Builder · VS Code
+### 1. Dokumentasi Screenshot
 
-## Cara Menjalankan
-    git clone [url-repo]
-    cd [nama-repo]
-    mvn javafx:run
-
-## Struktur Project
-    src/main/java/com/unpri/charactermanager/
-      CharacterManagerApp.java
-      model/       (Model Manager)
-      view/        (CharacterController — Controller Manager)
-    src/main/resources/com/unpri/charactermanager/view/
-      CharacterView.fxml   (View Manager)
-
-## Alur MVC (tombol Simpan)
-View (klik Simpan) -> Controller.handleSave() -> Model.addCharacter()
--> Controller.refreshList() -> View (kartu dan bar status diperbarui)
-
+Empat screenshot berikut mendokumentasikan interaksi utama pada Character Manager v0.8.
 ## Screenshot
-![Aplikasi kosong](docs/01-kosong.jpeg)
-![Aplikasi berisi data](docs/02-data.jpg)
-![Pesan error validasi](docs/03-error.jpeg)
-![Scene Builder](docs/scenebuilder.jpeg)
+![nama aktif](docs/nama-aktif.png)
+![kartu hover](docs/hover-abu.png)
+![kartu terpilih](docs/terpilih.png)
+![filter](docs/filter.png)
+![keseluruhan](docs/keseluruhan.png)
 
-## Bukti Model Bersih
-Perintah: grep -rn "javafx\|javax.swing" src/main/java/com/unpri/charactermanager/model
-Hasil: (kosong)
 
-Perbandingan package model terhadap v0.6 (folder model dari TP14):
-git diff --no-index --ignore-space-at-eol --stat <folder model v0.6> src\main\java\com\unpri\charactermanager\model
-Hasil:
- ModelCheck.java | 61 ++++++++++++++++++++++
- 1 file changed, 61 insertions(+)
+### 2. Tabel Pengujian Event (Bagian B)
 
-Character.java, CharacterType.java, dan CharacterManager.java tidak berubah dari v0.6.
-ModelCheck.java adalah file baru di sprint ini. getAverageLevel() sudah ada sejak v0.6,
-sehingga tidak ada penambahan di Model.
+Matriks berikut memuat skenario pengujian event versi 0.8. Kolom hasil merupakan kriteria yang harus dicocokkan dengan perilaku aplikasi saat dijalankan.
 
-## Perintah (Git Bash):
+| No. | Skenario Pengujian | Hasil yang Diharapkan | Kriteria Lulus |
+|---|---|---|---|
+| 1 | Arahkan pointer ke kartu, lalu keluarkan | Kartu berubah menjadi abu-abu gelap saat pointer masuk dan kembali normal saat pointer keluar. | Perubahan hover terlihat dan kartu kembali normal. |
+| 2 | Klik kartu Arjuna | Kartu menjadi ungu dan status menampilkan `Dipilih: Arjuna \| WARRIOR \| Lv.5`. | Kartu Arjuna terpilih dan status sesuai. |
+| 3 | Saat Arjuna terpilih, klik Merlin | Arjuna kembali normal dan Merlin menjadi terpilih. | Hanya Merlin yang memiliki status terpilih. |
+| 4 | Klik kembali kartu yang sedang terpilih | Pilihan dibatalkan dan status kembali menampilkan total karakter serta status siap. | Kartu kembali normal dan pilihan kosong. |
+| 5 | Hover pada kartu yang sedang terpilih | Warna kartu tetap ungu. | Hover tidak menimpa warna pilihan. |
+| 6 | Ketik `Gan` pada kolom nama | Counter menunjukkan `3/20` dan tombol Simpan aktif. | Counter dan status tombol berubah sesuai teks. |
+| 7 | Hapus seluruh teks nama | Counter menunjukkan `0/20` dan tombol Simpan nonaktif. | Counter nol dan tombol tidak aktif. |
+| 8 | Masukkan nama `Al`, tekan Simpan, lalu ketik kembali | Pesan validasi dan border error dibersihkan ketika teks berubah. | Pesan serta border error hilang setelah mengetik. |
+| 9 | Isi sebagian form, lalu tekan Esc | Nama dikosongkan, role kembali ke pilihan awal, level menjadi 1, dan pesan dibersihkan. | Seluruh form kembali ke keadaan awal. |
+| 10 | Kosongkan nama, lalu tekan Enter pada kolom nama | Validasi nama kosong tetap dijalankan. | Pesan validasi tampil; validasi tidak hanya bergantung pada tombol nonaktif. |
+| 11 | Pilih filter MAGE | Hanya Merlin yang tampil; header menunjukkan `1 dari 3 karakter`; total pada status tetap 3. | Daftar terfilter, jumlah terlihat, dan total konsisten. |
+| 12 | Saat filter MAGE aktif, simpan Gandalf dengan role WARRIOR | Gandalf tersimpan tetapi tidak tampil pada filter MAGE; header menunjukkan `1 dari 4 karakter`. | Data tersimpan dan filter tetap diterapkan. |
+| 13 | Kembalikan filter ke SEMUA | Semua karakter, termasuk Gandalf, tampil. | Seluruh karakter kembali terlihat. |
 
-diff -r --strip-trailing-cr -x ModelCheck.java "<C:\Users\Dian\OneDrive\TUGAS JV\JV TP 14 DIAN 253303621293\com\unpri\charactermanager\model>" "src/main/java/com/unpri/charactermanager/model"
+**Catatan hasil:** Matriks ini mendokumentasikan perilaku yang diharapkan dari skenario pengujian. Status lulus aktual hanya dapat dinyatakan setelah setiap skenario dijalankan pada aplikasi.
 
-Hasil: satu perbedaan non-kode pada CharacterType.java baris 12 (kurung kurawal penutup): di v0.6 file tidak berakhir dengan baris baru, di versi sekarang berakhir dengan baris baru. Isi kode identik.
+### 3. Hasil Pengujian Regresi v0.7
 
-Kesimpulan: Character.java, CharacterType.java, dan CharacterManager.java tidak berubah dari v0.6. ModelCheck.java adalah file baru di sprint ini (uji cepat Model). getAverageLevel() sudah ada sejak v0.6, sehingga tidak ada penambahan method di Model.
+Pengujian regresi memastikan validasi dan fungsi pengelolaan karakter dari versi 0.7 tidak rusak setelah penambahan event handling versi 0.8.
 
-3. Output ModelCheck
-Tambah Arthas      : true
-Total karakter     : 1
-HP dan ATK Arthas  : 150 dan 35
-Nama ARTHAS dipakai: true
-Tambah arthas lagi : false
-Rata-rata level    : 10.0
-Buat '' MAGE Lv.5 : ditolak, Nama tidak boleh kosong
-Buat 'Zed' null Lv.5 : ditolak, Role harus dipilih
-Buat 'Zed' WARRIOR Lv.0 : ditolak, Level harus 1-99
-Buat 'Zed' WARRIOR Lv.100 : ditolak, Level harus 1-99
-Buat 'Zed' MAGE Lv.61 : ditolak, MAGE tidak boleh level di atas 60
-Karakter ke-21     : ditolak, Daftar penuh: maksimal 20 karakter
-Rata-rata kosong   : 0.0
-Nama '  arthas  ' dipakai: true
-Salinan list aman  : true
+| No. | Fitur Regresi v0.7 | Kriteria Lulus | Hasil |
+|---|---|---|---|
+| 1 | Validasi nama kosong | Nama kosong ditolak dan pesan validasi ditampilkan. | Belum diverifikasi |
+| 2 | Validasi nama terlalu pendek | Nama di bawah batas minimum ditolak. | Belum diverifikasi |
+| 3 | Validasi nama mengandung angka | Nama yang mengandung angka ditolak. | Belum diverifikasi |
+| 4 | Validasi nama duplikat | Nama duplikat ditolak tanpa membedakan huruf besar/kecil. | Belum diverifikasi |
+| 5 | Validasi level bukan angka | Input level nonangka ditangani sebagai input tidak valid. | Belum diverifikasi |
+| 6 | Validasi level di luar rentang | Level di luar 1–99 ditolak. | Belum diverifikasi |
+| 7 | Penambahan karakter | Karakter valid berhasil ditambahkan. | Belum diverifikasi |
+| 8 | Penghapusan karakter | Karakter yang dipilih berhasil dihapus. | Belum diverifikasi |
+| 9 | Pencarian/filter karakter berdasarkan role | Karakter dengan role yang dipilih ditampilkan. | Belum diverifikasi |
+| 10 | Batas maksimum karakter | Penambahan karakter ditolak ketika kapasitas 20 tercapai. | Belum diverifikasi |
 
-(Baris tambahan dari System.out.println di addCharacter, seperti "berhasil ditambahkan" dan "sudah ada", ikut tercetak di antara baris di atas.)
+**Kesimpulan regresi:** Pengujian regresi v0.7 perlu dijalankan kembali pada aplikasi v0.8. Perbaikan dilakukan apabila ditemukan perbedaan perilaku dari versi sebelumnya. Tidak ada perubahan aturan bisnis Model yang dimaksudkan oleh penambahan event handling ini.
 
-Method Model yang Dipakai Controller
-Kebutuhan Controller	Method Model	Catatan
-Menolak nama yang sudah ada	isNameTaken(String)	Tidak membedakan huruf besar/kecil, spasi tepi diabaikan
-Membuat karakter dari input	new Character(name, type, level)	Melempar IllegalArgumentException (lihat tabel pesan)
-Menyimpan karakter	addCharacter(Character)	false bila nama duplikat
-Menggambar kartu	getAllCharacters()	Mengembalikan salinan list
-Bar status: jumlah	getTotalCharacters()	
-Bar status: rata-rata level	getAverageLevel()	Mengembalikan 0 bila daftar kosong
+### 4. Peta Handler Aplikasi
 
-## Pesan error dari Model:
+Tabel berikut memetakan event, node penerima event, cara pendaftaran, dan method yang menangani interaksi pada aplikasi.
 
-Kondisi	Pesan
-Nama kosong	Nama tidak boleh kosong
-Role null	Role harus dipilih
-Level di luar 1–99	Level harus 1-99
-MAGE level di atas 60	MAGE tidak boleh level di atas 60
-Karakter ke-21	Daftar penuh: maksimal 20 karakter
+| Event | Node | Cara Mendaftar | Method / Penanganan |
+|---|---|---|---|
+| `ActionEvent` — Simpan dari kolom nama | `nameField` | FXML `onAction="#handleSave"` | `handleSave()` |
+| `ActionEvent` — Tombol Simpan | `saveButton` | FXML `onAction="#handleSave"` | `handleSave()` |
+| `KeyEvent` — Tombol Esc | `nameField` | FXML `onKeyPressed="#handleNameKey"` | `handleNameKey()` |
+| `ActionEvent` — Perubahan filter role | `filterCombo` | FXML `onAction="#handleFilter"` | `handleFilter()` |
+| Perubahan teks nama | `nameField.textProperty()` | `addListener()` di `initialize()` | `onNameChanged()` |
+| `MouseEvent` — Pointer masuk | Setiap kartu karakter (`Label`) | `setOnMouseEntered()` di `createCard()` | Logika hover di `createCard()` |
+| `MouseEvent` — Pointer keluar | Setiap kartu karakter (`Label`) | `setOnMouseExited()` di `createCard()` | Logika hover di `createCard()` |
+| `MouseEvent` — Klik kartu | Setiap kartu karakter (`Label`) | `setOnMouseClicked()` di `createCard()` | `selectCard()` |
+| `KeyEvent` — Tombol Delete | `cardsBox` | `setOnKeyPressed()` di `initialize()` | `handleDelete()` |
 
-Perhatian untuk Controller: new Character(...) dan addCharacter(...) harus berada di dalam try/catch (IllegalArgumentException ex) agar pesan tampil di messageLabel dan aplikasi tidak berhenti.
+**Alasan pemilihan dan penempatan handler:**
 
-## Tabel Uji
+- `ActionEvent` digunakan untuk menjalankan aksi ketika pengguna menekan Simpan atau mengubah pilihan filter.
+- `KeyEvent` digunakan untuk menangani shortcut Esc pada kolom nama dan Delete pada area daftar kartu.
+- `ChangeListener` digunakan pada `textProperty()` agar counter nama, status tombol Simpan, dan pesan validasi dapat diperbarui langsung ketika teks berubah.
+- `MouseEvent` digunakan pada setiap kartu untuk memberikan umpan balik visual saat hover dan memilih atau membatalkan pilihan kartu.
+- Handler antarmuka ditempatkan pada Controller. Controller mengatur respons tampilan dan meneruskan operasi ke Model; aturan bisnis dan pengelolaan data karakter tetap menjadi tanggung jawab Model.
 
-Kasus 1–12 dijalankan oleh ModelCheck (lapisan Model). Kasus 13–14 diuji lewat aplikasi.
-
-No	Input	Hasil diharapkan	Hasil nyata	Lapisan yang menangkap
-1	Nama kosong, MAGE, level 5	Ditolak: "Nama tidak boleh kosong"	Ditolak: "Nama tidak boleh kosong"	Model (Character.validasiData)
-2	Role tidak dipilih (null), level 5	Ditolak: "Role harus dipilih"	Ditolak: "Role harus dipilih"	Model (Character.validasiData)
-3	Level 0	Ditolak: "Level harus 1-99"	Ditolak: "Level harus 1-99"	Model (Character.validasiData)
-4	Level 100	Ditolak: "Level harus 1-99"	Ditolak: "Level harus 1-99"	Model (Character.validasiData)
-5	MAGE level 61	Ditolak: "MAGE tidak boleh level di atas 60"	Ditolak: "MAGE tidak boleh level di atas 60"	Model (Character.periksaAturanRole)
-6	Nama arthas saat Arthas sudah ada	isNameTaken = true, addCharacter = false	true dan false	Model (CharacterManager.isNameTaken)
-7	Karakter ke-21	Ditolak: "Daftar penuh: maksimal 20 karakter"	Ditolak: "Daftar penuh: maksimal 20 karakter"	Model (CharacterManager.addCharacter)
-8	Karakter level 5 dan 15	Rata-rata level 10.0	10.0	Model (getAverageLevel)
-9	Arthas, WARRIOR, level 5	Berhasil; HP 150, Attack 35	true; 150 dan 35	Model (Character, addCharacter)
-10	Daftar kosong	Rata-rata level 0	0.0	Model (getAverageLevel)
-11	Cek nama "  arthas  " (spasi tepi)	Dianggap sudah dipakai (true)	true	Model (isNameTaken)
-12	Ubah isi hasil getAllCharacters()	Data internal manager tidak berubah	true	Model (defensive copy)
-13	Level diisi teks (mis. abc)	Pesan "level harus angka", tidak crash	[isi setelah uji aplikasi]	Controller (NumberFormatException)
-
-## Kolaborasi Git
-- Merge strategy: Merge commit
-- Pull Request yang sudah merged:
-  - [PR #1 Merge pull request #1 from dianendahapsari75-glitch/feature/model](https://github.com/dianendahapsari75-glitch/character-manager-fx-kelompok10ku/pull/1)
-  - [PR #2 Merge pull request #2 from dianendahapsari75-glitch/feature/model](https://github.com/dianendahapsari75-glitch/character-manager-fx-kelompok10ku/pull/2)
-  - [PR #3 Merge pull request #3 from dianendahapsari75-glitch/feature/model](https://github.com/dianendahapsari75-glitch/character-manager-fx-kelompok10ku/pull/3)
-  - [PR #4 Merge pull request #4 from dianendahapsari75-glitch/feature/view](https://github.com/dianendahapsari75-glitch/character-manager-fx-kelompok10ku/pull/4)
-   - [PR #6 Merge pull request #6 from dianendahapsari75-glitch/feature/controller](https://github.com/dianendahapsari75-glitch/character-manager-fx-kelompok10ku/pull/6) 
-
-Kelompok terdiri dari tiga orang dengan satu peran per anggota. Dian mengerjakan Model, View Manager mengerjakan CharacterView.fxml, dan Sola mengerjakan Controller. Dian sebagai ketua juga menyusun README, CONTRACT, template Pull Request, dan tag v0.7.
-
-Analisis Individu (Google Docs, Bagian E di AP22)
-Dian Enda Hapsari: [https://docs.google.com/document/d/1GB6BLoSbJ-xN871W4cJKRjWKuem4b-sI0nEU8apUDqQ/edit?usp=sharing]
-Sola Gratia Hutasoit: [https://docs.google.com/document/d/1CUKjynZZqhZyW8d0D3qhMEGxTxrDEeymYLPiXgj2B3U/edit?usp=sharing]
+## 5. Bagian D
+Google Docs: [Klik di sini](https://docs.google.com/document/d/1A8lOEZ5iOlM-lvWvSMEU29Xtfo8hhZtwCfU4ZyaoNLs/edit?usp=sharing)
