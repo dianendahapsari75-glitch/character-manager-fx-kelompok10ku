@@ -37,7 +37,11 @@ public class CharacterController {
     @FXML private Label statusLabel;
 
     private CharacterManager manager;                         // Model
-    private Label selectedCard;                               // BARU: kartu terpilih (null = tidak ada)
+    private Label selectedCard;   
+
+    @FXML 
+    private Button deleteButton;
+    private Character selectedCharacter;                          // BARU: kartu terpilih (null = tidak ada)
 
     @FXML
     private void initialize() {
@@ -146,18 +150,21 @@ public class CharacterController {
     }
 
     private void refreshList() {
-        cardsBox.getChildren().clear();
-        selectedCard = null;                                         // kartu lama sudah dibuang
-        List<Character> visible = visibleCharacters();
-        for (Character c : visible) {
-            cardsBox.getChildren().add(createCard(c));
-        }
-        int total = manager.getTotalCharacters();
-        countLabel.setText(visible.size() == total
-                ? total + " karakter"
-                : visible.size() + " dari " + total + " karakter");
-        statusLabel.setText("Total: " + total + " karakter  |  Siap");
+    cardsBox.getChildren().clear();
+    selectedCard = null;
+    selectedCharacter = null;
+    deleteButton.setDisable(true);
+    List<Character> visible = visibleCharacters();
+    for (Character c : visible) {
+        cardsBox.getChildren().add(createCard(c));
     }
+    int total = manager.getTotalCharacters();
+    countLabel.setText(visible.size() == total
+            ? total + " karakter"
+            : visible.size() + " dari " + total + " karakter");
+    statusLabel.setText("Total: " + total + " karakter  |  Siap");
+    };
+
 
     private Label createCard(Character c) {
         String info = c.getName() + " | " + c.getType()
@@ -188,18 +195,30 @@ public class CharacterController {
     }
 
     private void selectCard(Label card, Character c) {
-        if (selectedCard != null) {
-            selectedCard.setStyle(CARD_NORMAL);                      // kartu lama kembali normal
-        }
-        if (selectedCard == card) {                                  // klik kartu yang sama = batalkan pilihan
-            selectedCard = null;
-            statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
-            return;
-        }
-        selectedCard = card;
-        card.setStyle(CARD_SELECTED);
-        statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
+    if (selectedCard != null) selectedCard.setStyle(CARD_NORMAL);
+    if (selectedCard == card) {                      // batal pilih
+        selectedCard = null;
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
+        statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
+        return;
     }
+    selectedCard = card;
+    selectedCharacter = c;
+    card.setStyle(CARD_SELECTED);
+    deleteButton.setDisable(false);
+    statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
+}
+
+@FXML
+private void handleDelete() {
+    if (selectedCharacter == null) return;
+    String name = selectedCharacter.getName();
+    if (manager.removeCharacter(name)) {             // Model yang menghapus
+        refreshList();
+        showSuccess("Dihapus: " + name);
+    }
+}
 
     private void showError(String text, Control source) {
         messageLabel.setText(text);
