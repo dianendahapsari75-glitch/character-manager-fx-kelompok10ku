@@ -175,6 +175,15 @@ public class CharacterController {
             if (card != selectedCard) card.setStyle(CARD_NORMAL);
         });
         card.setOnMouseClicked(e -> selectCard(card, c));            // klik = pilih
+        card.setOnMouseClicked(e -> {                        // EVENT: MouseEvent
+    if (e.getClickCount() == 1) {                    // klik sekali = pilih / batal
+        selectCard(card, c);
+    } else if (e.getClickCount() == 2) {             // klik ganda
+        if (selectedCard != card) selectCard(card, c);
+        nameField.setText(c.getName());              // salin nama
+        nameField.requestFocus();                    // pindahkan fokus
+    }
+});
         return card;
     }
 
